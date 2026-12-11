@@ -16,12 +16,13 @@ import kotlin.concurrent.thread
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var topBar: LinearLayout
+    private lateinit var dynamicBtnBar: LinearLayout
     private lateinit var bottomBar: LinearLayout
     private lateinit var titleText: TextView
-    private var homeUrl = "https://panamthevai.github.io/panam/"
+    private var homeUrl = "https://github.io"
     private val colors = listOf("#1E88E5", "#43A047", "#8E24AA", "#E53935", "#FB8C00", "#00897B")
     private var colorIndex = 0
-    private val currentVersion = 2
+    private val currentVersion = 3
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +62,13 @@ class MainActivity : AppCompatActivity() {
         topBar.addView(titleText)
         topBar.addView(colorBtn)
 
+        val hScroll = HorizontalScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#E3F2FD"))
+            setPadding(12, 8, 12, 8)
+        }
+        dynamicBtnBar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        hScroll.addView(dynamicBtnBar)
+
         webView = WebView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
             settings.javaScriptEnabled = true
@@ -87,11 +95,12 @@ class MainActivity : AppCompatActivity() {
 
         bottomBar.addView(navBtn("☰ Menu") { showMenu() })
         bottomBar.addView(navBtn("🏠 Home") { webView.loadUrl(homeUrl) })
-        bottomBar.addView(navBtn("🔄 Sync") { syncConfig() })
+        bottomBar.addView(navBtn("🔄 Sync") { syncConfig(true) })
         bottomBar.addView(navBtn("⬅ Back") { if (webView.canGoBack()) webView.goBack() })
         bottomBar.addView(navBtn("❌ Exit") { finishAffinity() })
 
         root.addView(topBar)
+        root.addView(hScroll)
         root.addView(webView)
         root.addView(bottomBar)
         setContentView(root)
@@ -103,12 +112,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showMenu() {
-        val items = arrayOf("🔄 புதிய தகவல் சோதனை (Sync)", "🌐 இணையதள URL மாற்று", "⬆️ App Upgrade சரிபார்", "❌ வெளியேறு (Exit)")
+        val items = arrayOf("🔄 புதிய தகவல் & பொத்தான்கள் Sync", "🌐 இணையதள URL மாற்று", "⬆️ App Upgrade சரிபார்", "❌ வெளியேறு (Exit)")
         AlertDialog.Builder(this)
             .setTitle("Panam சேவை பட்டி (Menu)")
             .setItems(items) { _, which ->
                 when (which) {
-                    0 -> syncConfig()
+                    0 -> syncConfig(true)
                     1 -> askCustomUrl()
                     2 -> syncConfig(true)
                     3 -> finishAffinity()
@@ -130,12 +139,14 @@ class MainActivity : AppCompatActivity() {
     private fun syncConfig(manual: Boolean = false) {
         thread {
             try {
-                val json = JSONObject(URL("https://raw.githubusercontent.com/panamthevai/panam/main/app_config.json").readText())
+                val jsonUrl = "https://raw." + "https://githubusercontent.com"
+                val json = JSONObject(URL(jsonUrl).readText())
                 val newName = json.optString("app_name", "Panam Public Service")
                 val newUrl = json.optString("web_url", homeUrl)
                 val newColor = json.optString("theme_color", "#1E88E5")
                 val latestVer = json.optInt("version_code", currentVersion)
                 val apkUrl = json.optString("apk_url", "")
+                val btns = json.optJSONArray("buttons")
 
                 runOnUiThread {
                     titleText.text = "  $newName"
@@ -144,6 +155,21 @@ class MainActivity : AppCompatActivity() {
                         topBar.setBackgroundColor(c)
                         bottomBar.setBackgroundColor(c)
                     } catch (_: Exception) {}
+
+                    if (btns != null) {
+                        dynamicBtnBar.removeAllViews()
+                        for (i in 0 until btns.length()) {
+                            val bObj = btns.getJSONObject(i)
+                            val bName = bObj.optString("name", "Button")
+                            val bUrl = bObj.optString("url", homeUrl)
+                            val btn = Button(this).apply {
+                                text = bName
+                                textSize = 12f
+                                setOnClickListener { webView.loadUrl(bUrl) }
+                            }
+                            dynamicBtnBar.addView(btn)
+                        }
+                    }
 
                     if (newUrl != homeUrl) {
                         homeUrl = newUrl
@@ -160,7 +186,7 @@ class MainActivity : AppCompatActivity() {
                             .setNegativeButton("பிறகு", null)
                             .show()
                     } else if (manual) {
-                        Toast.makeText(this, "உங்கள் App சமீபத்திய பதிப்பில் உள்ளது!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "புதிய தகவல்கள் & பொத்தான்கள் புதுப்பிக்கப்பட்டன!", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (_: Exception) {}

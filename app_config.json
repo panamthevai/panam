@@ -1,10 +1,15 @@
 {
   "app_name": "Panam Public Service",
-  "web_url": "https://panamthevai.github.io/panam/",
+  "web_url": "https://github.io",
   "theme_color": "#1E88E5",
-  "notice_id": "101",
-  "notice_title": "புதிய பொதுச் சேவை தகவல்!",
-  "notice_msg": "24/7 சேவை இணைக்கப்பட்டுள்ளது.",
-  "version_code": 2,
-  "apk_url": "https://github.com"
+  "notice_id": "102",
+  "notice_title": "புதிய பொத்தான்கள் இணைக்கப்பட்டுள்ளன!",
+  "notice_msg": "இப்போது GitHub மூலமே புதிய பொத்தான்களைச் சேர்க்கலாம்.",
+  "version_code": 3,
+  "apk_url": "https://github.com",
+  "buttons": [
+    {"name": "📢 அறிவிப்புகள்", "url": "https://github.io"},
+    {"name": "📞 உதவி மையம்", "url": "https://github.com"},
+    {"name": "🌐 சேவை 1", "url": "https://tn.gov.in"}
+  ]
 }

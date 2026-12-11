@@ -19,7 +19,12 @@ if [ "$STATUS" == "success" ]; then
     rm -f /sdcard/Download/app-debug.apk /sdcard/Download/panam_24x7.apk
     gh run download $RUN_ID -n panam-public-service-apk -D /sdcard/Download/
     mv /sdcard/Download/app-debug.apk /sdcard/Download/panam_24x7.apk
-    echo "APK தானாகத் திறக்கப்படுகிறது (Auto Open)..."
+
+    echo "பழைய App இருந்தால் நீக்கும் (Auto Uninstall) திரை திறக்கப்படுகிறது..."
+    am start -a android.intent.action.DELETE -d package:com.panamthevai.panam >/dev/null 2>&1
+    sleep 3
+
+    echo "புதிய APK தானாகத் திறக்கப்படுகிறது (Auto Install & Upgrade)..."
     termux-open /sdcard/Download/panam_24x7.apk
 else
     echo "பிழை (Error) ஏற்பட்டுள்ளது! கடைசி 35 வரிகள்:"
