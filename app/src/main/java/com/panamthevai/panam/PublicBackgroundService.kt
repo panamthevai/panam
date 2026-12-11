@@ -10,7 +10,7 @@ import kotlin.concurrent.thread
 
 class PublicBackgroundService : Service() {
     private var running = true
-    private val jsonUrl = "https://raw.https://githubusercontent.com"
+    private val jsonUrl = "https://raw.githubusercontent.com/panamthevai/panam/main/app_config.json"
 
     override fun onCreate() {
         super.onCreate()
