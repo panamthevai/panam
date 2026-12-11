@@ -18,7 +18,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var topBar: LinearLayout
     private lateinit var bottomBar: LinearLayout
     private lateinit var titleText: TextView
-    private var homeUrl = "https://github.io"
+    private var homeUrl = "https://panamthevai.github.io/panam/"
     private val colors = listOf("#1E88E5", "#43A047", "#8E24AA", "#E53935", "#FB8C00", "#00897B")
     private var colorIndex = 0
     private val currentVersion = 2
@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
     private fun syncConfig(manual: Boolean = false) {
         thread {
             try {
-                val json = JSONObject(URL("https://githubusercontent.com").readText())
+                val json = JSONObject(URL("https://raw.https://githubusercontent.com").readText())
                 val newName = json.optString("app_name", "Panam Public Service")
                 val newUrl = json.optString("web_url", homeUrl)
                 val newColor = json.optString("theme_color", "#1E88E5")
