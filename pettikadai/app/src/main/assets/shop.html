@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+  body{font-family:sans-serif;margin:0;padding-bottom:65px;background:#f0f4f8;color:#222}
+  .hdr{background:linear-gradient(135deg,#e65100,#ff9800);color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold;position:sticky;top:0;z-index:10}
+  .ticker{background:#ffeb3b;color:#b71c1c;padding:6px;font-weight:bold;font-size:13px}
+  .tabs{display:flex;background:#263238;position:sticky;top:48px;z-index:9}
+  .tab{flex:1;padding:11px 4px;color:#fff;text-align:center;font-size:12px;font-weight:bold;border:none;background:none}
+  .tab.act{background:#ff6f00}
+  .sec{display:none;padding:10px}.sec.act{display:block}
+  .card{background:#fff;padding:12px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.1);margin-bottom:10px}
+  input{width:92%;padding:9px;margin:4px 0;border:1px solid #ccc;border-radius:6px;font-size:14px}
+  .btn{padding:9px 12px;border:none;border-radius:6px;color:#fff;font-weight:bold;margin:3px 2px;font-size:13px}
+  .b-green{background:#2e7d32}.b-blue{background:#1565c0}.b-red{background:#c62828}.b-wa{background:#25D366}.b-purp{background:#6a1b9a}
+  .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+  .qbtn{background:#fff3e0;border:1px solid #ffb74d;padding:8px 3px;border-radius:8px;font-weight:bold;color:#e65100;font-size:12px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}td,th{border-bottom:1px solid #eee;padding:6px;text-align:left;font-size:13px}
+  .bbar{position:fixed;bottom:0;left:0;right:0;background:#1c242b;display:flex;padding:6px;gap:5px;z-index:20}
+  .bbtn{flex:1;padding:9px 2px;border:none;border-radius:8px;color:#fff;font-weight:bold;font-size:12px}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:30;justify-content:center;align-items:center}
+  .mbox{background:#fff;width:85%;border-radius:12px;padding:15px}
+  .mitem{width:100%;padding:11px;margin:4px 0;border:none;border-radius:8px;background:#eceff1;text-align:left;font-weight:bold;font-size:14px}
+</style></head><body>
+
+<div class="hdr" id="topHdr">
+  <span id="shopTitle">🏪 என் பெட்டி கடை</span>
+  <button onclick="openMenu()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-size:16px;">⋮</button>
+</div>
+<div class="ticker"><marquee id="runTxt" scrollamount="5">🔴 நேரலை: வரவேற்கிறோம்! இன்று சிறப்புத் தள்ளுபடி உண்டு • விரைவு பில்லிங் & கடன் கணக்கு வசதி!</marquee></div>
+<div class="tabs">
+  <button class="tab act" onclick="sw(0)">🧾 பில்லிங்</button>
+  <button class="tab" onclick="sw(1)">📒 கடன்</button>
+  <button class="tab" onclick="sw(2)">📦 ஸ்டாக்</button>
+  <button class="tab" onclick="sw(3)">📊 லாபம்</button>
+</div>
+
+<div class="sec act" id="s0">
+  <div class="card">
+    <b>⚡ விரைவு பொருட்கள்:</b>
+    <div class="qgrid" id="qitems"></div>
+    <input id="iname" placeholder="பொருள் பெயர் (எ.கா: அரிசி, பால்)">
+    <input id="iprice" type="number" placeholder="விலை ₹">
+    <input id="iqty" type="number" value="1" placeholder="எண்ணிக்கை">
+    <button class="btn b-blue" onclick="addBill()">➕ பில்லில் சேர்</button>
+  </div>
+  <div class="card">
+    <h3>மொத்த பில்: ₹ <span id="tot">0</span></h3>
+    <table><thead><tr><th>பொருள்</th><th>அளவு</th><th>₹</th><th>❌</th></tr></thead><tbody id="blist"></tbody></table><br>
+    <button class="btn b-green" onclick="finishSale()">✅ விற்பனை முடி</button>
+    <button class="btn b-wa" onclick="waBill()">📲 WhatsApp</button>
+    <button class="btn b-purp" onclick="speakBill()">🔊 குரல் பில்</button>
+    <button class="btn b-red" onclick="clearBill()">🗑️ அழி</button>
+  </div>
+</div>
+
+<div class="sec" id="s1">
+  <div class="card">
+    <b>📒 புதிய கடன் பதிவு:</b>
+    <input id="cname" placeholder="வாடிக்கையாளர் பெயர்">
+    <input id="cphone" type="number" placeholder="போன் எண்">
+    <input id="camt" type="number" placeholder="கடன் தொகை ₹">
+    <button class="btn b-red" onclick="addKhata()">➕ கடன் எழுது</button>
+  </div>
+  <div class="card"><b>மொத்த கடன் பாக்கி: ₹ <span id="ktot">0</span></b><div id="klist"></div></div>
+</div>
+
+<div class="sec" id="s2">
+  <div class="card">
+    <b>📦 புதிய விரைவு பொருள் & ஸ்டாக் சேர்:</b>
+    <input id="qname" placeholder="பொருள் பெயர்">
+    <input id="qprice" type="number" placeholder="விற்பனை விலை ₹">
+    <input id="qstock" type="number" value="20" placeholder="ஸ்டாக் எண்ணிக்கை">
+    <button class="btn b-green" onclick="addQuick()">➕ சேமி</button>
+  </div>
+  <div class="card"><b>📦 ஸ்டாக் இருப்பு பட்டியல்:</b><div id="slist"></div></div>
+</div>
+
+<div class="sec" id="s3">
+  <div class="card">
+    <h3>💰 இன்றைய விற்பனை: ₹ <span id="daysale">0</span></h3>
+    <h4>🧾 மொத்த பில்கள்: <span id="billcnt">0</span></h4>
+    <button class="btn b-wa" onclick="waReport()">📲 இன்றைய கணக்கு WhatsApp அனுப்பு</button>
+    <button class="btn b-red" onclick="resetDay()">🔄 இன்றைய கணக்கு Reset</button>
+  </div>
+</div>
+
+<div class="bbar">
+  <button class="bbtn" style="background:#e53935" onclick="openMenu()">☰ Menu</button>
+  <button class="bbtn" style="background:#1e88e5" onclick="sw(0)">🏠 பில்</button>
+  <button class="bbtn" style="background:#43a047" onclick="changeTheme()">🎨 நிறம்</button>
+  <button class="bbtn" style="background:#8e24aa" onclick="goBack()">⬅ Back</button>
+  <button class="bbtn" style="background:#d84315" onclick="exitApp()">❌ Exit</button>
+</div>
+
+<div class="modal" id="menuModal" onclick="if(event.target===this)closeMenu()">
+  <div class="mbox">
+    <h3>⋮ பெட்டி கடை Advance Menu</h3>
+    <button class="mitem" onclick="editShopName()">🏪 கடை பெயர் மாற்று</button>
+    <button class="mitem" onclick="editTicker()">📢 ஓடும் செய்தி (Scrolling) மாற்று</button>
+    <button class="mitem" onclick="changeTheme()">🎨 App நிறம் மாற்று (Multi-Colour)</button>
+    <button class="mitem" onclick="waReport()">📊 இன்றைய விற்பனை ரிப்போர்ட்</button>
+    <button class="mitem" style="background:#e8f5e9;color:#1b5e20" onclick="backupData()">💾 முழு கணக்கு Save (Backup Copy)</button>
+    <button class="mitem" style="background:#e3f2fd;color:#0d47a1" onclick="restoreData()">📥 Backup கணக்கு Restore செய்</button>
+    <button class="mitem" style="background:#ffebee;color:#b71c1c" onclick="delPart('qdata','விரைவு பொருட்கள்')">🗑️ பொருட்கள் பட்டியல் மட்டும் Delete</button>
+    <button class="mitem" style="background:#ffebee;color:#b71c1c" onclick="delPart('khata','கடன் கணக்கு')">🗑️ கடன் கணக்கு மட்டும் Delete</button>
+    <button class="mitem" style="background:#ffebee;color:#b71c1c" onclick="delAll()">⚠️ அனைத்தையும் Delete செய்து New Save</button>
+    <button class="mitem" onclick="closeMenu()">✖️ மூடு</button>
+  </div>
+</div>
+<script>
+let bill=[], total=0, hist=[0], thIdx=0;
+const themes=['linear-gradient(135deg,#e65100,#ff9800)','linear-gradient(135deg,#1565c0,#42a5f5)','linear-gradient(135deg,#2e7d32,#66bb6a)','linear-gradient(135deg,#6a1b9a,#ab47bc)'];
+let qData = JSON.parse(localStorage.getItem('qdata')||'[{"n":"டீ","p":12,"s":50},{"n":"காபி","p":15,"s":40},{"n":"பிஸ்கட்","p":10,"s":30},{"n":"பால்","p":25,"s":20},{"n":"முட்டை","p":7,"s":60},{"n":"தண்ணீர்","p":20,"s":25}]');
+let khata = JSON.parse(localStorage.getItem('khata')||'[]');
+let daySale = Number(localStorage.getItem('daysale')||0);
+let billCnt = Number(localStorage.getItem('billcnt')||0);
+
+if(localStorage.getItem('sname')) document.getElementById('shopTitle').innerText = localStorage.getItem('sname');
+if(localStorage.getItem('rtick')) document.getElementById('runTxt').innerText = localStorage.getItem('rtick');
+
+function sw(i){ hist.push(i); document.querySelectorAll('.tab,.sec').forEach(e=>e.classList.remove('act')); document.querySelectorAll('.tab')[i].classList.add('act'); document.getElementById('s'+i).classList.add('act'); renderAll(); }
+function goBack(){ if(hist.length>1){ hist.pop(); let p=hist.pop(); sw(p); } else exitApp(); }
+function exitApp(){ if(window.Android) Android.exitApp(); }
+function openMenu(){ document.getElementById('menuModal').style.display='flex'; }
+function closeMenu(){ document.getElementById('menuModal').style.display='none'; }
+function changeTheme(){ thIdx=(thIdx+1)%themes.length; document.getElementById('topHdr').style.background=themes[thIdx]; closeMenu(); }
+function editShopName(){ let n=prompt("புதிய கடை பெயர்:",document.getElementById('shopTitle').innerText); if(n){ localStorage.setItem('sname',n); document.getElementById('shopTitle').innerText=n; } closeMenu(); }
+function editTicker(){ let t=prompt("புதிய ஓடும் செய்தி:",document.getElementById('runTxt').innerText); if(t){ localStorage.setItem('rtick',t); document.getElementById('runTxt').innerText=t; } closeMenu(); }
+
+function renderAll(){
+  document.getElementById('qitems').innerHTML = qData.map((x,i)=>`<button class="qbtn" onclick="quickAdd(${i})">${x.n} (${x.s})<br>₹${x.p}</button>`).join('');
+  document.getElementById('daysale').innerText = daySale;
+  document.getElementById('billcnt').innerText = billCnt;
+  let kt=0;
+  document.getElementById('klist').innerHTML = khata.map((k,i)=>{ kt+=k.a; return `<div style="border-bottom:1px solid #ddd;padding:8px;"><b>${k.n}</b> (${k.p}) - <b style="color:red">₹${k.a}</b><br><button class="btn b-green" onclick="payK(${i})">✅ வரவு</button> <button class="btn b-wa" onclick="waKhata('${k.n}','${k.p}',${k.a})">📲 நினைவூட்டு</button></div>`; }).join('');
+  document.getElementById('ktot').innerText = kt;
+  document.getElementById('slist').innerHTML = qData.map((x,i)=>`<div style="border-bottom:1px solid #eee;padding:6px;">${x.n} - இருப்பு: <b style="color:${x.s<5?'red':'green'}">${x.s}</b> <button class="btn b-blue" onclick="addStk(${i})">+10</button></div>`).join('');
+}
+function quickAdd(i){ if(qData[i].s>0) qData[i].s--; localStorage.setItem('qdata',JSON.stringify(qData)); bill.push({n:qData[i].n, q:1, p:qData[i].p}); drawBill(); renderAll(); }
+function addStk(i){ qData[i].s+=10; localStorage.setItem('qdata',JSON.stringify(qData)); renderAll(); }
+function addBill(){ let n=document.getElementById('iname').value, p=Number(document.getElementById('iprice').value), q=Number(document.getElementById('iqty').value)||1; if(n&&p){ bill.push({n,q,p:p*q}); drawBill(); document.getElementById('iname').value=''; document.getElementById('iprice').value=''; } }
+function drawBill(){ total=0; document.getElementById('blist').innerHTML=bill.map((b,i)=>{ total+=b.p; return `<tr><td>${b.n}</td><td>${b.q}</td><td>₹${b.p}</td><td onclick="bill.splice(${i},1);drawBill()">❌</td></tr>`; }).join(''); document.getElementById('tot').innerText=total; }
+function finishSale(){ if(total>0){ daySale+=total; billCnt++; localStorage.setItem('daysale',daySale); localStorage.setItem('billcnt',billCnt); alert('✅ ₹'+total+' விற்பனை சேமிக்கப்பட்டது!'); clearBill(); renderAll(); } }
+function clearBill(){ bill=[]; drawBill(); }
+function speakBill(){ if(window.Android) Android.speak("மொத்த பில் தொகை " + total + " ரூபாய்"); }
+function waBill(){ let txt = "🧾 *பெட்டி கடை பில்*%0A" + bill.map(b=>`${b.n} x${b.q} = ₹${b.p}`).join('%0A') + `%0A*மொத்தம்: ₹${total}*`; window.location.href = "https://wa.me"+txt; }
+function waKhata(n,p,a){ window.location.href = "https://wa.me"+p+"?text=வணக்கம் "+n+", நமது பெட்டி கடையில் உங்கள் கடன் பாக்கி ₹"+a+" உள்ளது."; }
+function waReport(){ window.location.href = "https://wa.me📊 *இன்றைய பெட்டி கடை கணக்கு*%0Aமொத்த பில்கள்: "+billCnt+"%0Aமொத்த விற்பனை: ₹"+daySale; }
+function addKhata(){ let n=document.getElementById('cname').value, p=document.getElementById('cphone').value, a=Number(document.getElementById('camt').value); if(n&&a){ khata.push({n,p,a}); localStorage.setItem('khata',JSON.stringify(khata)); renderAll(); } }
+function payK(i){ khata.splice(i,1); localStorage.setItem('khata',JSON.stringify(khata)); renderAll(); }
+function addQuick(){ let n=document.getElementById('qname').value, p=Number(document.getElementById('qprice').value), s=Number(document.getElementById('qstock').value)||10; if(n&&p){ qData.push({n,p,s}); localStorage.setItem('qdata',JSON.stringify(qData)); renderAll(); alert('✅ சேர்க்கப்பட்டது!'); } }
+function resetDay(){ daySale=0; billCnt=0; localStorage.setItem('daysale',0); localStorage.setItem('billcnt',0); renderAll(); }
+renderAll();
+
+function delPart(key, label){
+  if(confirm(label + " பகுதியை மட்டும் Delete செய்யலாமா?")){
+    localStorage.removeItem(key);
+    location.reload();
+  }
+}
+function delAll(){
+  if(confirm("அனைத்து பழைய கணக்குகளையும் Delete செய்து புதிதாகத் தொடங்கலாமா?")){
+    localStorage.clear();
+    location.reload();
+  }
+}
+function backupData(){
+  let all = JSON.stringify({qdata:qData, khata:khata, daysale:daySale, billcnt:billCnt});
+  prompt("கீழே உள்ளதை Copy செய்து Save வைத்துக்கொள்ளுங்கள்:", all);
+  closeMenu();
+}
+function restoreData(){
+  let txt = prompt("முன்பு Save செய்த Backup-ஐ இங்கு Paste செய்யவும்:");
+  if(txt){
+    try {
+      let d = JSON.parse(txt);
+      if(d.qdata) localStorage.setItem("qdata", JSON.stringify(d.qdata));
+      if(d.khata) localStorage.setItem("khata", JSON.stringify(d.khata));
+      if(d.daysale) localStorage.setItem("daysale", d.daysale);
+      if(d.billcnt) localStorage.setItem("billcnt", d.billcnt);
+      alert("✅ புதிய கணக்கு Save ஆகிவிட்டது!");
+      location.reload();
+    } catch(e) { alert("❌ தவறான Backup!"); }
+  }
+}
+</script></body></html>
