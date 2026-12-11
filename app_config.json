@@ -1,32 +1,18 @@
 {
   "app_name": "Panam Public Service",
-  "web_url": "https://panamthevai.github.io/panam/",
+  "ticker_text": "🔴 நேரலை: Panam 24/7 பொதுச் சேவை மையம் செயல்படுகிறது • புதிய திட்டங்களுக்கு மேலே உள்ள பொத்தான்களைத் தொடவும்!",
+  "web_url": "https://github.io",
   "theme_color": "#1E88E5",
-  "notice_id": "1796994503",
-  "notice_title": "alert 1",
-  "notice_msg": "wack up",
-  "version_code": 5,
-  "apk_url": "https://github.com/panamthevai/panam/actions",
+  "notice_id": "201",
+  "notice_title": "Panam Advanced App தயார்!",
+  "notice_msg": "Live Studio மூலம் டேட்டா செலவின்றி புதிய வசதிகளைச் சேர்க்கலாம்.",
+  "version_code": 6,
+  "apk_url": "https://github.com",
   "buttons": [
-    {
-      "name": "🏠 முகப்பு",
-      "url": "https://panamthevai.github.io/panam/"
-    },
-    {
-      "name": "📢 அறிவிப்புகள்",
-      "url": "https://github.com/panamthevai/panam/issues"
-    },
-    {
-      "name": "🏛️ அரசு சேவை",
-      "url": "https://www.tn.gov.in"
-    },
-    {
-      "name": "📞 உதவி மையம்",
-      "url": "https://github.com/panamthevai/panam"
-    },
-    {
-      "name": "hi",
-      "url": "www.google.com"
-    }
+    {"name": "🏠 முகப்பு", "url": "https://github.io"},
+    {"name": "📢 அறிவிப்புகள்", "url": "https://github.com"},
+    {"name": "🏛️ அரசு சேவை", "url": "https://tn.gov.in"},
+    {"name": "🚑 அவசர உதவி (108)", "url": "tel:108"},
+    {"name": "📞 உதவி மையம்", "url": "https://github.com/panamthevai/panam"}
   ]
 }
