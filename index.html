@@ -1,20 +1,39 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panam Public Service</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-  body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f6f9; color: #333; }
-  .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 20px; }
-  h2 { color: #1E88E5; }
+  body { background:#0d1117; color:#00ff41; font-family:monospace; padding:12px; margin:0; }
+  .box { border:1px solid #30363d; border-radius:8px; padding:10px; margin-bottom:10px; background:#161b22; }
+  input, textarea { width:94%; background:#000; color:#0f0; border:1px solid #0f0; padding:8px; border-radius:5px; font-family:monospace; }
+  button { background:#238636; color:#fff; border:none; padding:8px 12px; border-radius:5px; margin:4px 2px; font-weight:bold; }
+  .out { background:#000; padding:8px; border-radius:5px; min-height:40px; color:#58a6ff; white-space:pre-wrap; margin-top:6px; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Panam 24/7 பொதுச் சேவை மையம்</h2>
-    <p>நேரலைத் தகவல்கள் மற்றும் சேவைகள் 24/7 செயல்படுகின்றன.</p>
-    <p>மேலே உள்ள புதிய பொத்தான்களைத் தொட்டு சேவைகளைப் பயன்படுத்தவும்.</p>
+  <div class="box">
+    <div><b>root@panam-24x7:~$</b> Multi-Use Terminal Ready</div>
+    <input id="cmd" placeholder="Command அல்லது கணக்கு (எ.கா: 250*18, date, help)">
+    <button onclick="runCmd()">▶ Run</button>
+    <div class="out" id="out">Output இங்கு தெரியும்...</div>
   </div>
-</body>
-</html>
+  <div class="box">
+    <div><b>💻 All-Language Code Playground:</b></div>
+    <textarea id="code" rows="4" placeholder="HTML / JS / CSS / JSON எதையும் இங்கு போடவும்..."></textarea><br>
+    <button onclick="runHtml()">🌐 HTML/CSS Run</button>
+    <button onclick="runJs()" style="background:#8957e5">⚡ JS/Math Run</button>
+    <div id="preview" style="background:#fff;color:#000;padding:8px;margin-top:6px;border-radius:5px;"></div>
+  </div>
+<script>
+function runCmd(){
+  let c = document.getElementById('cmd').value.trim();
+  let o = document.getElementById('out');
+  if(c==='help') o.innerText = "Commands: date, time, clear, 100+250, ip";
+  else if(c==='date'||c==='time') o.innerText = new Date().toString();
+  else if(c==='clear') o.innerText = "";
+  else { try { o.innerText = "Result: " + eval(c); } catch(e) { o.innerText = "Executed: " + c; } }
+}
+function runHtml(){ document.getElementById('preview').innerHTML = document.getElementById('code').value; }
+function runJs(){ try { document.getElementById('out').innerText = eval(document.getElementById('code').value); } catch(e) { alert(e); } }
+</script>
+</body></html>

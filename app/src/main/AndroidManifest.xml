@@ -7,11 +7,21 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <application android:allowBackup="true" android:usesCleartextTraffic="true" android:icon="@mipmap/ic_launcher" android:label="Panam Public Service" android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
         <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
+        <activity-alias android:name=".Alias1" android:enabled="false" android:icon="@drawable/icon1" android:label="Panam Service 1" android:targetActivity=".MainActivity" android:exported="true">
+        <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity-alias>
+<activity-alias android:name=".Alias2" android:enabled="false" android:icon="@drawable/icon2" android:label="Panam Service 2" android:targetActivity=".MainActivity" android:exported="true">
+        <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity-alias>
+<activity-alias android:name=".Alias3" android:enabled="false" android:icon="@drawable/icon3" android:label="Panam Service 3" android:targetActivity=".MainActivity" android:exported="true">
+        <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity-alias>
+<activity-alias android:name=".Alias4" android:enabled="false" android:icon="@drawable/icon4" android:label="Panam Service 4" android:targetActivity=".MainActivity" android:exported="true">
+        <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+    </activity-alias>
+
         <service android:name=".PublicBackgroundService" android:enabled="true" android:exported="false" android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
