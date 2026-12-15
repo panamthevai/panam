@@ -15,9 +15,9 @@ android {
     signingConfigs {
         release {
             storeFile file("../panam.keystore")
-            storePassword "panam123"
+            storePassword System.getenv("KEYSTORE_PASS")
             keyAlias "panam"
-            keyPassword "panam123"
+            keyPassword System.getenv("KEYSTORE_PASS")
         }
     }
     buildTypes {
