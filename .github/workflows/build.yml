@@ -1,0 +1,47 @@
+name: Build APK and Bundle Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_url:
+        description: 'Download URL (Optional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew || gradle wrapper
+          ./gradlew assembleDebug
+
+      - name: Download Input URL & Compress to tar.xz
+        run: |
+          mkdir -p bundle
+          cp app/build/outputs/apk/debug/*.apk bundle/
+          if [ -n "${{ github.event.inputs.download_url }}" ]; then
+            cd bundle && curl -L -O "${{ github.event.inputs.download_url }}" && cd ..
+          fi
+          tar -cJf panam-bundle.tar.xz -C bundle .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Panam v1.0.${{ github.run_number }}"
+          files: panam-bundle.tar.xz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
