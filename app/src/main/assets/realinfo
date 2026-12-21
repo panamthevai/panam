@@ -1,0 +1,65 @@
+#!/data/data/com.termux/files/usr/bin/bash
+python3 - "$@" << 'PYEOF'
+import sys, os, subprocess, shutil, shlex, re
+
+def run_cmd(c):
+    r = subprocess.run(c, shell=True, capture_output=True, text=True)
+    return (r.stdout + "\n" + r.stderr).strip()
+
+def tanglish(t):
+    rules = [
+        (r'Change the (shell )?working directory', 'Ippo irukkura folder-ai maattrum'),
+        (r'Change the current directory to', 'Tarpothaiya folder-ai itharku maattrum:'),
+        (r'saves many files together into a single .* archive', 'Pala files-ai onnaa sertthu ottrai archive file-aa maattrum'),
+        (r'restore individual files from the archive', 'Archive-ukkul irukkura files-ai veliye eduthu (extract) tharum'),
+        (r'create a new archive', 'Pudhiya archive uruvaakkum'),
+        (r'extract all files from', 'Ulla irukkura ella files-aiyum veliye edukkum'),
+        (r'remove files or directories', 'Files/Folders-ai nirandharamaaga azhikkum (delete)'),
+        (r'copy files and directories', 'Files/Folders-ai copy seyyum'),
+        (r'move (or rename )?files', 'Files-ai idam maattrum / peyar maattrum'),
+        (r'list directory contents', 'Folder-ukkul enna files irukku nu list kaattum'),
+        (r'Usage:', 'Payanpaduthum Murai:'), (r'Options:', 'Mukkiya Options:'),
+        (r'\bdirectory\b', 'folder'), (r'\bcreate\b', 'uruvaakku'), (r'\bdelete\b', 'azhi'),
+        (r'\bextract\b', 'veliye edu'), (r'\blist\b', 'list kaattu'), (r'\bsearch\b', 'thedu')
+    ]
+    for p, r in rules: t = re.sub(p, r, t, flags=re.I)
+    return t
+
+if len(sys.argv) < 2:
+    b = len(os.listdir(os.environ.get("PREFIX", "/usr") + "/bin"))
+    print(f"\n🧰 Real Termux Tools: {b} Binaries installed.\nUsage: bash ~/realinfo <tool_name or script_file>\n")
+    sys.exit(0)
+
+tgt = sys.argv[1]
+cands = [tgt, os.path.expanduser(f"~/{tgt}"), os.path.expanduser(f"~/my-new-apk/{tgt}")]
+ff = next((c for c in cands if os.path.isfile(c)), None)
+
+if ff and ("/" in tgt or "." in tgt or not shutil.which(tgt)):
+    print(f"\n🧬 REAL SCRIPT LINE CHECK: {ff}\n" + "="*45)
+    for i, raw in enumerate(open(ff, errors="ignore"), 1):
+        l = raw.strip()
+        if not l or l.startswith("#"): continue
+        cmd = l.lstrip("({[!").split()[0]
+        print(f"L{i:<3} | {l[:32]:<32} -> '{cmd}' command execute seyyuthu")
+else:
+    p = shutil.which(tgt)
+    bi = run_cmd(f"bash -c 'type -t {shlex.quote(tgt)}'") == "builtin"
+    if not p and not bi:
+        print(f"❌ '{tgt}' Termux-il install aagavillai.")
+        sys.exit(1)
+    print(f"\n🔬 REAL TOOL INSPECTOR (Tanglish): {tgt}\n" + "="*45)
+    if bi:
+        print("📌 Type: Bash Core Built-in Tool")
+        raw_h = run_cmd(f"bash -c 'help {shlex.quote(tgt)}'")
+    else:
+        print(f"📌 Path: {p}")
+        pkg = run_cmd(f"dpkg -S {shlex.quote(p)} 2>/dev/null").split(":")[0]
+        if pkg:
+            desc = run_cmd(f"dpkg-query -W -f='${{Description}}' {shlex.quote(pkg)} 2>/dev/null").splitlines()
+            print(f"📦 Package: {pkg} -> {tanglish(desc[0]) if desc else ''}")
+        raw_h = run_cmd(f"{shlex.quote(tgt)} --help 2>&1")
+    print("-" * 45)
+    for line in tanglish("\n".join([x.strip() for x in raw_h.splitlines() if x.strip()][:10])).splitlines():
+        print("  " + line[:75])
+print("="*45 + "\n")
+PYEOF
