@@ -2,3 +2,4 @@ panam.keystore
 out/
 *.apk
 *.tar.xz
+apps_templates/
