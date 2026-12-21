@@ -3,6 +3,19 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Custom App Name (Optional)'
+        required: false
+        default: ''
+      download_url:
+        description: 'Extra Download URL (Optional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -17,22 +30,40 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
       - name: Load Secret Keystore
+        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > panam.keystore
+
+      - name: Update App Name if provided
+        if: ${{ github.event.inputs.app_name != '' }}
+        run: |
+          find app/src/main/res -name "strings.xml" -exec sed -i "s|<string name=\"app_name\">.*</string>|<string name=\"app_name\">${{ github.event.inputs.app_name }}</string>|g" {} +
+          if [ -f "app_config.json" ]; then
+            sed -i "s/\"app_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"app_name\": \"${{ github.event.inputs.app_name }}\"/g" app_config.json
+          fi
+
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
-      - name: Load Secret Keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > panam.keystore
           gradle-version: '8.4'
 
       - name: Build Debug APK
-      - name: Load Secret Keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > panam.keystore
         run: gradle assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Download URL & Compress to tar.xz
+        run: |
+          mkdir -p bundle
+          cp app/build/outputs/apk/debug/*.apk bundle/
+          if [ -n "${{ github.event.inputs.download_url }}" ]; then
+            cd bundle && curl -L -O "${{ github.event.inputs.download_url }}" && cd ..
+          fi
+          tar -cJf panam-bundle.tar.xz -C bundle .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: panam-public-service-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Panam APK v1.0.${{ github.run_number }}"
+          files: panam-bundle.tar.xz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
