@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+:root{--p:#6366f1;--s:#ec4899;--a:#10b981;--bg:#0f172a;--c:#1e293b;--t:#38bdf8;--b:#334155;--fs:15px}
+.t-green{--p:#059669;--s:#0284c7;--a:#f59e0b;--t:#4ade80}.t-light{--bg:#f1f5f9;--c:#fff;--t:#1d4ed8;--b:#cbd5e1}
+*{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0;font-size:var(--fs)}
+body{background:var(--bg);color:var(--t);padding-bottom:80px}
+.hdr{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:12px 14px;border-radius:0 0 18px 18px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sys-btns button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.5);color:#fff;padding:4px 9px;border-radius:8px;font-size:12px;margin-right:4px;font-weight:bold}
+.dots span{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #fff;margin-left:4px}
+.langs{display:flex;gap:6px}
+.langs button{background:rgba(0,0,0,.25);border:1px solid #fff;color:#fde047;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:bold}
+.wrap{padding:12px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--c);padding:13px;border-radius:14px;border:1px solid var(--b)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,textarea,select{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:#f472b6;font-weight:bold}
+.btn-box{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:11px;border-radius:8px;border:none;background:linear-gradient(90deg,var(--p),var(--s));color:#fff;font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--b)}
+.sm{padding:5px 8px;border-radius:6px;border:none;color:#fff;font-size:12px;margin-left:4px}
+.shift-bar{display:flex;gap:5px;justify-content:center;background:rgba(0,0,0,.2);padding:6px;border-radius:8px;margin-top:8px}
+.shift-bar button{background:var(--p);color:#fde047;border:none;padding:6px 8px;border-radius:6px;font-size:12px;font-weight:bold}
+.guide{font-size:12px;line-height:1.6;color:#fde047;background:rgba(0,0,0,.25);padding:8px;border-radius:8px;margin-top:6px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--c);display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid var(--b)}
+.nav button{background:none;border:none;color:#a78bfa;font-weight:bold;font-size:13px}
+.nav button.act{color:#34d399;border-bottom:2px solid #34d399}
+.tab{display:none}.tab.act{display:flex;flex-direction:column;gap:10px}
+</style></head><body>
+<div class="hdr">
+  <div class="top-bar">
+    <div class="sys-btns"><button onclick="sw('t1',n1)">☰ Menu</button><button onclick="goBack()">⬅️ Back</button><button style="background:#dc2626" onclick="exitApp()">❌ Exit</button></div>
+    <div class="dots"><span style="background:#4f46e5" onclick="setT('')"></span><span style="background:#059669" onclick="setT('t-green')"></span><span style="background:#fff" onclick="setT('t-light')"></span></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 id="hTitle" style="color:#fef08a">மல்டி-கோடு எடிட்டர்</h3><div class="langs"><button onclick="setL('ta')">தமிழ்</button><button onclick="setL('en')">English</button></div></div>
+</div>
+<div class="wrap">
+<div id="t1" class="tab act">
+  <div id="blk_stat" class="card" style="background:linear-gradient(135deg,var(--p),var(--a));color:#fff;order:1">
+    <div style="display:flex;justify-content:space-between"><div><small id="lblTot" style="color:#fef08a">மொத்த தொகை</small><h2 id="totAmt" style="color:#fff">₹0</h2></div><button id="btnCopy" class="sm" style="background:rgba(0,0,0,.35);color:#4ade80" onclick="runBtn('copy')">📋 Copy</button></div>
+  </div>
+  <div id="blk_form" class="card" style="order:2">
+    <input id="searchBox" placeholder="🔍 Search / தேடுக..." oninput="draw()"><input id="iName" placeholder="Item / Name">
+    <div class="grid2"><input id="iQty" type="number" value="1" placeholder="Qty"><input id="iPrice" type="number" placeholder="Price ₹"></div>
+    <div id="btnRow" class="btn-box"><button id="btnSave" class="btn" onclick="runBtn('save')">+ Save</button><button id="btnClear" class="btn" style="background:#ef4444;flex:.45" onclick="runBtn('clear')">Clear</button></div>
+  </div>
+  <div id="blk_list" class="card" style="order:3"><div id="list"></div></div>
+</div>
+<div id="t2" class="tab">
+  <div class="card"><h4 style="color:#4ade80">📖 Button Guide (எந்த பட்டன் எதற்கு?)</h4>
+    <div class="guide">• <b>☰ Menu / ⬅️ Back / ❌ Exit:</b> முகப்பு செல்ல, பின்செல்ல, வெளியேற.<br>• <b>+ Save / Clear / 📋 Copy:</b> பதிவைச் சேமிக்க, அழிக்க, நகலெடுக்க.<br>• <b>⬆️ Up / ⬇️ Down / ⬅️ Swap:</b> பட்டன் இடத்தை மேலே, கீழே, இடது/வலது மாற்ற.<br>• <b>Edit / Del:</b> ஒவ்வொரு வரியையும் திருத்த / நீக்க.</div>
+  </div>
+  <div class="card"><h4 style="color:#f472b6">🧭 Shift Buttons (Up/Down/Left/Right)</h4>
+    <div class="shift-bar"><button onclick="moveBlk(-1)">⬆️ Up</button><button onclick="moveBlk(1)">⬇️ Down</button><button onclick="shiftBtns('row')">⬅️ Left/Right</button><button onclick="shiftBtns('row-reverse')">➡️ Swap</button></div>
+    <div class="shift-bar"><button onclick="shiftBtns('column')">⬇️ Stack</button><button onclick="chFont(1)">🔤 Text +</button><button onclick="chFont(-1)">🔡 Text -</button></div>
+  </div>
+  <div class="card"><h4 style="color:#34d399">🎯 1. Individual Button Code Editor</h4>
+    <select id="selBtn" onchange="loadBtnCode()"><option value="save">Button 1: [+ Save] (சேமிக்கும் கோடு)</option><option value="clear">Button 2: [Clear] (அழிக்கும் கோடு)</option><option value="copy">Button 3: [📋 Copy] (நகலெடுக்கும் கோடு)</option></select>
+    <input id="btnLabel" placeholder="Button Name (பட்டன் பெயர்)"><textarea id="btnScript" rows="4"></textarea>
+    <button class="btn" style="background:var(--a)" onclick="saveBtnCode()">💾 Save Button & Test</button>
+  </div>
+  <div class="card"><h4 style="color:#fbbf24">💻 2. Full App Script Editor</h4>
+    <textarea id="fullBox" rows="6"></textarea>
+    <button class="btn" onclick="saveFullCode()">⚡ Apply Full Script Live</button>
+    <button class="btn" style="background:#f59e0b" onclick="exportUp()">📦 Export APK Upgrade</button>
+    <button class="btn" style="background:#ef4444" onclick="localStorage.clear();location.reload()">↺ Factory Reset</button>
+  </div>
+</div>
+</div>
+<div class="nav"><button id="n1" class="act" onclick="sw('t1',this)">📋 முகப்பு</button><button id="n2" class="act" onclick="sw('t2',this)">🎛️ Edit & Guide</button></div>
+<script>
+const K="20_Custom_Code_Runner.html";
+let ov=localStorage.getItem('full_'+K);
+if(ov&&!window._ok){window._ok=true;document.open();document.write(ov);document.close();}
+const LG={ta:{t:"மல்டி-கோடு எடிட்டர்",tot:"மொத்த தொகை",b:"+ சேமி",c:"அழி"},en:{t:"Code Studio",tot:"Total Amount",b:"+ Save",c:"Clear"}};
+const COLS=['#38bdf8','#f472b6','#4ade80','#facc15','#c084fc','#fb923c'];
+let D=JSON.parse(localStorage.getItem('d_'+K)||'[]'),HIST=['t1'];
+let UI=JSON.parse(localStorage.getItem('ui_'+K)||'{"fOrder":2,"sOrder":1,"lOrder":3,"bDir":"row","fs":15}');
+const DEF={
+  save:"if(iName.value){D.push({n:iName.value,q:+iQty.value||1,p:+iPrice.value||0});iName.value=iPrice.value='';iQty.value=1;draw();}",
+  clear:"if(confirm('Clear all?')){D=[];draw();}",
+  copy:"let m=hTitle.innerText+'\\n'+D.map(x=>x.n+' x'+x.q+' = Rs.'+(x.q*x.p)).join('\\n')+'\\nTotal: '+totAmt.innerText;navigator.clipboard&&navigator.clipboard.writeText(m);alert(m);"
+};
+let BTNS=JSON.parse(localStorage.getItem('btns_'+K)||JSON.stringify(DEF));
+let BLBLS=JSON.parse(localStorage.getItem('blbls_'+K)||'{}');
+function runBtn(id){try{new Function(BTNS[id])();}catch(e){alert('Error: '+e.message);}}
+function loadBtnCode(){let id=selBtn.value;btnScript.value=BTNS[id];btnLabel.value=BLBLS[id]||'';}
+function saveBtnCode(){let id=selBtn.value;BTNS[id]=btnScript.value;if(btnLabel.value)BLBLS[id]=btnLabel.value;localStorage.setItem('btns_'+K,JSON.stringify(BTNS));localStorage.setItem('blbls_'+K,JSON.stringify(BLBLS));applyUI();runBtn(id);alert('Saved & Tested!');}
+function saveFullCode(){localStorage.setItem('full_'+K,fullBox.value);alert('Full Script Applied!');location.reload();}
+function setT(t){document.body.className=t;localStorage.setItem('th_'+K,t);}
+function setL(l){localStorage.setItem('lg_'+K,l);let x=LG[l]||LG.ta;hTitle.innerText=x.t;lblTot.innerText=x.tot;btnSave.innerText=BLBLS.save||x.b;btnClear.innerText=BLBLS.clear||x.c;if(BLBLS.copy)btnCopy.innerText=BLBLS.copy;}
+function moveBlk(d){UI.fOrder=Math.max(1,Math.min(3,(UI.fOrder||2)+d));UI.sOrder=UI.fOrder===1?2:1;UI.lOrder=UI.fOrder===3?2:3;applyUI();}
+function shiftBtns(d){UI.bDir=d;applyUI();}
+function chFont(d){UI.fs=Math.max(12,Math.min(22,(UI.fs||15)+d));applyUI();}
+function applyUI(){localStorage.setItem('ui_'+K,JSON.stringify(UI));blk_stat.style.order=UI.sOrder;blk_form.style.order=UI.fOrder;blk_list.style.order=UI.lOrder;btnRow.style.flexDirection=UI.bDir;document.documentElement.style.setProperty('--fs',UI.fs+'px');if(BLBLS.save)btnSave.innerText=BLBLS.save;if(BLBLS.clear)btnClear.innerText=BLBLS.clear;if(BLBLS.copy)btnCopy.innerText=BLBLS.copy;}
+function sw(i,el){HIST.push(i);document.querySelectorAll('.tab,.nav button').forEach(x=>x.classList.remove('act'));document.getElementById(i).classList.add('act');el.classList.add('act');if(i==='t2'){loadBtnCode();fullBox.value=document.documentElement.outerHTML;}}
+function goBack(){if(HIST.length>1){HIST.pop();let p=HIST.pop();sw(p,p==='t1'?n1:n2);}else{alert('Home Screen');}}
+function exitApp(){if(confirm('Exit?')){window.close();document.body.innerHTML='<div style="padding:40px;text-align:center"><h2>Closed</h2><button onclick="location.reload()">Reopen</button></div>';}}
+function exportUp(){let a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(fullBox.value||document.documentElement.outerHTML);a.download='apk_upgrade.html';a.click();alert('Saved apk_upgrade.html!');}
+function draw(){localStorage.setItem('d_'+K,JSON.stringify(D));list.innerHTML='';let s=0,q=(searchBox.value||'').toLowerCase();D.forEach((x,i)=>{let sub=(+x.q||1)*(+x.p||0),c=COLS[i%6];s+=sub;if(x.n.toLowerCase().includes(q))list.innerHTML+=`<div class="row" style="color:${c}"><div><b>${x.n}</b><br><small>${x.q} x &#8377;${x.p} = &#8377;${sub}</small></div><div><button class="sm" style="background:#f59e0b" onclick="ed(${i})">Edit</button><button class="sm" style="background:#ef4444" onclick="D.splice(${i},1);draw()">Del</button></div></div>`;});totAmt.innerHTML='&#8377;'+s;}
+function ed(i){let n=prompt('Name:',D[i].n),q=prompt('Qty:',D[i].q),p=prompt('Price:',D[i].p);if(n!==null){D[i]={n,q:+q,p:+p};draw();}}
+setT(localStorage.getItem('th_'+K)||'');setL(localStorage.getItem('lg_'+K)||'ta');applyUI();draw();
+</script></body></html>
