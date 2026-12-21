@@ -1,6 +1,7 @@
 pluginManagement {
     repositories {
         google()
+        maven { url "https://googleapis.com" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -9,8 +10,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven { url "https://googleapis.com" }
         mavenCentral()
     }
 }
-rootProject.name = "PanamService"
+rootProject.name = "Panam"
 include ':app'
