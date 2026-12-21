@@ -8,7 +8,7 @@ on:
         required: false
         default: ''
       pkg_id:
-        description: 'Custom Package ID (e.g. com.panam.shop1)'
+        description: 'Custom Package ID'
         required: false
         default: ''
       app_url:
@@ -54,6 +54,12 @@ jobs:
           fi
 
           if [ -n "$NEW_PKG" ]; then
+            # புள்ளி (.) இல்லையென்றால் தானாகவே com.panam. சேர்த்துக்கொள்ளும்
+            if [[ "$NEW_PKG" != *.* ]]; then
+              NEW_PKG="com.panam.${NEW_PKG}"
+            fi
+            # எழுத்துகள் மற்றும் எண்களை மட்டும் அனுமதித்தல்
+            NEW_PKG=$(echo "$NEW_PKG" | tr -cd 'a-zA-Z0-9._')
             sed -i "s/applicationId \".*\"/applicationId \"${NEW_PKG}\"/g" app/build.gradle
           fi
 
