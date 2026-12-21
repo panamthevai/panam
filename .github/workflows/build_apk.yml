@@ -19,7 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -31,10 +32,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Load Secret Keystore
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > panam.keystore
-          fi
+        run: echo "$KEYSTORE_BASE64" | base64 -d > panam.keystore
 
       - name: Update App Name
         run: |
@@ -50,6 +48,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.4'
+          cache-disabled: true
 
       - name: Build Debug APK
         run: gradle assembleDebug
