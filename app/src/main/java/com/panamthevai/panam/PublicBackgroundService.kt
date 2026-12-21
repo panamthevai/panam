@@ -18,7 +18,7 @@ class PublicBackgroundService : Service() {
         createChannel("alert_ch", "Public Alerts", NotificationManager.IMPORTANCE_HIGH)
 
         val notif = NotificationCompat.Builder(this, "service_ch")
-            .setContentTitle("Panam 24/7 Public Service")
+            .setContentTitle("shop3 Public Service")
             .setContentText("நேரலைத் தகவல்கள் கண்காணிக்கப்படுகின்றன...")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .build()

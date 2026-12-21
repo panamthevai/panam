@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         titleText = TextView(this).apply {
-            text = " Panam 24/7"; setTextColor(Color.WHITE); textSize = 15f
+            text = " shop3"; setTextColor(Color.WHITE); textSize = 15f
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
         topBar.addView(logoBtn); topBar.addView(titleText); topBar.addView(termuxBtn); topBar.addView(studioBtn); topBar.addView(dotsBtn)
 
         tickerText = TextView(this).apply {
-            text = "🔴 Panam 24/7 Terminal & Public Service • ⋮ Menu தொட்டு Online Sites, Coding, App Icon மாற்றுங்கள்!"
+            text = "🔴 shop3 Terminal & Public Service • ⋮ Menu தொட்டு Online Sites, Coding, App Icon மாற்றுங்கள்!"
             setBackgroundColor(Color.parseColor("#FFEB3B")); setTextColor(Color.parseColor("#B71C1C"))
             textSize = 12f; setPadding(14, 8, 14, 8); isSingleLine = true
             ellipsize = TextUtils.TruncateAt.MARQUEE; marqueeRepeatLimit = -1; isSelected = true
