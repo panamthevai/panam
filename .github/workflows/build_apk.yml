@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Panam Advanced APK
 
 on:
   workflow_dispatch:
@@ -7,8 +7,16 @@ on:
         description: 'Custom App Name'
         required: false
         default: ''
+      pkg_id:
+        description: 'Custom Package ID (e.g. com.panam.shop1)'
+        required: false
+        default: ''
+      app_url:
+        description: 'Default Web URL inside App'
+        required: false
+        default: ''
       download_url:
-        description: 'Extra Download URL'
+        description: 'Extra File URL to Bundle'
         required: false
         default: ''
 
@@ -34,14 +42,24 @@ jobs:
       - name: Load Secret Keystore
         run: echo "$KEYSTORE_BASE64" | base64 -d > panam.keystore
 
-      - name: Update App Name
+      - name: Apply 5 Advanced Customizations
         run: |
           NEW_NAME="${{ github.event.inputs.app_name }}"
+          NEW_PKG="${{ github.event.inputs.pkg_id }}"
+          NEW_URL="${{ github.event.inputs.app_url }}"
+
           if [ -n "$NEW_NAME" ]; then
             find app/src/main/res -name "strings.xml" -exec sed -i "s|<string name=\"app_name\">.*</string>|<string name=\"app_name\">${NEW_NAME}</string>|g" {} +
-            if [ -f "app_config.json" ]; then
-              sed -i "s/\"app_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"app_name\": \"${NEW_NAME}\"/g" app_config.json
-            fi
+            [ -f "app_config.json" ] && sed -i "s/\"app_name\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"app_name\": \"${NEW_NAME}\"/g" app_config.json
+          fi
+
+          if [ -n "$NEW_PKG" ]; then
+            sed -i "s/applicationId \".*\"/applicationId \"${NEW_PKG}\"/g" app/build.gradle
+          fi
+
+          if [ -n "$NEW_URL" ] && [ -f "app_config.json" ]; then
+            [[ "$NEW_URL" != http* ]] && NEW_URL="https://$NEW_URL"
+            sed -i "s|\"url\"[[:space:]]*:[[:space:]]*\"[^\"]*\"|\"url\": \"${NEW_URL}\"|g" app_config.json
           fi
 
       - name: Setup Gradle
@@ -53,7 +71,7 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug
 
-      - name: Download URL & Compress to tar.xz
+      - name: Bundle & Compress to tar.xz
         run: |
           mkdir -p bundle
           cp app/build/outputs/apk/debug/*.apk bundle/
@@ -62,13 +80,13 @@ jobs:
             [[ "$DL_URL" != http* ]] && DL_URL="https://$DL_URL"
             cd bundle && curl -L -s -O "$DL_URL" && cd ..
           fi
-          tar -cJf panam-bundle.tar.xz -C bundle .
+          tar -cJf panam-advanced.tar.xz -C bundle .
 
-      - name: Create GitHub Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: "Panam APK v1.0.${{ github.run_number }}"
-          files: panam-bundle.tar.xz
+          tag_name: v2.0.${{ github.run_number }}
+          name: "Panam Advanced v2.0.${{ github.run_number }}"
+          files: panam-advanced.tar.xz
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
