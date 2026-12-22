@@ -21,6 +21,11 @@ jobs:
         with:
           token: ${{ github.token }}
 
+      - name: Configure Git
+        run: |
+          git config --global user.name "panamthevai"
+          git config --global user.email "panamthevai@github.com"
+
       - name: Install GitHub Copilot CLI
         run: npm install -g @github/copilot
 
@@ -32,8 +37,6 @@ jobs:
 
       - name: Push changes if any
         run: |
-          git config user.name "panamthevai"
-          git config user.email "panamthevai@github.com"
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "AI Cloud Update"
