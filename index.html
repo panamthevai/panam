@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b172a">
   <meta name="description" content="பணம் — பொதுச் சேவைகள், முக்கிய இணைப்புகள் மற்றும் உதவியை ஒரே இடத்தில் அணுகுங்கள்.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <title>பணம் — உங்கள் சேவைகள், ஒரே இடத்தில்</title>
   <style>
     :root {
@@ -167,6 +169,8 @@
     }
 
     .button:hover { transform: translateY(-2px); background: #49dfbd; }
+
+    .button[hidden] { display: none; }
 
     .button.secondary {
       border-color: rgba(255,255,255,.25);
@@ -390,6 +394,7 @@
           <div class="actions">
             <a class="button" href="#services">சேவைகளைப் பாருங்கள் <span aria-hidden="true">→</span></a>
             <a class="button secondary" href="https://github.com/panamthevai/panam">GitHub திட்டம்</a>
+            <button class="button secondary" id="pwa-install" type="button" hidden>செயலியை நிறுவுங்கள்</button>
           </div>
         </div>
 
@@ -464,5 +469,34 @@
       <a href="https://github.com/panamthevai/panam">GitHub-இல் உருவாக்கப்பட்டது ↗</a>
     </div>
   </footer>
+  <script>
+    const installButton = document.querySelector("#pwa-install");
+    let installPrompt;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch((error) => console.error("Service worker registration failed:", error));
+      });
+    }
+  </script>
 </body>
 </html>
