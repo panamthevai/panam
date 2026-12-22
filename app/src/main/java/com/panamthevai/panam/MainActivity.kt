@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var appConfig: AppConfig
     private var currentUrl = DEFAULT_WEB_URL
+    private var showingOfflinePage = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,12 +63,24 @@ class MainActivity : AppCompatActivity() {
                         showOfflinePage()
                     }
                 }
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    if (request.isForMainFrame) {
+                        showingOfflinePage = false
+                        progressBar.progress = 0
+                        progressBar.visibility = View.VISIBLE
+                    }
+                    return false
+                }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, newProgress: Int) {
                     progressBar.progress = newProgress
                     progressBar.visibility =
-                        if (newProgress < 100) View.VISIBLE else View.GONE
+                        if (showingOfflinePage || newProgress < 100) View.VISIBLE else View.GONE
                 }
             }
         }
@@ -158,13 +171,16 @@ class MainActivity : AppCompatActivity() {
         }
         urlInput.setText(url)
         currentUrl = url
+        showingOfflinePage = false
         progressBar.progress = 0
         progressBar.visibility = View.VISIBLE
         webView.loadUrl(url)
     }
 
     private fun showOfflinePage() {
-        progressBar.visibility = View.GONE
+        showingOfflinePage = true
+        progressBar.progress = 100
+        progressBar.visibility = View.VISIBLE
         val retryUrl = TextUtils.htmlEncode(currentUrl)
         val offlineHtml = """
             <!doctype html>
