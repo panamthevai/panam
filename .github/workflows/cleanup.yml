@@ -1,0 +1,35 @@
+name: Daily Cleanup (11:15 PM IST)
+
+on:
+  schedule:
+    - cron: '45 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  deployments: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old deployments (Keep Active)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/deployments?per_page=100" --jq '.[1:][].id' | while read ID; do
+            gh api --method POST "repos/$REPO/deployments/$ID/statuses" -f state=inactive > /dev/null
+            gh api --method DELETE "repos/$REPO/deployments/$ID"
+            echo "Deleted deployment ID: $ID"
+          done
+
+      - name: Delete old workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/actions/runs?per_page=100" --jq ".workflow_runs[] | select(.id != ${{ github.run_id }}) | .id" | while read ID; do
+            gh api --method DELETE "repos/$REPO/actions/runs/$ID"
+            echo "Deleted workflow run ID: $ID"
+          done
