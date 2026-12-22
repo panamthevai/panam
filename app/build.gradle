@@ -31,6 +31,17 @@ android {
     }
     kotlinOptions { jvmTarget = '17' }
 }
+
+def generatedAppConfigAssetsDir = layout.buildDirectory.dir("generated/appConfigAssets")
+tasks.register("copyAppConfigToAssets", Copy) {
+    from(rootProject.file("app_config.json"))
+    into(generatedAppConfigAssetsDir)
+}
+android.sourceSets.main.assets.srcDir(generatedAppConfigAssetsDir)
+tasks.named("preBuild").configure {
+    dependsOn(tasks.named("copyAppConfigToAssets"))
+}
+
 dependencies {
     implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'

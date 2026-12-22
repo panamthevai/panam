@@ -65,7 +65,17 @@ jobs:
 
           if [ -n "$NEW_URL" ] && [ -f "app_config.json" ]; then
             [[ "$NEW_URL" != http* ]] && NEW_URL="https://$NEW_URL"
-            sed -i "s|\"url\"[[:space:]]*:[[:space:]]*\"[^\"]*\"|\"url\": \"${NEW_URL}\"|g" app_config.json
+            APP_URL="$NEW_URL" python3 - <<'PY'
+          import json
+          import os
+
+          with open("app_config.json", encoding="utf-8") as config_file:
+              config = json.load(config_file)
+          config["web_url"] = os.environ["APP_URL"]
+          with open("app_config.json", "w", encoding="utf-8") as config_file:
+              json.dump(config, config_file, ensure_ascii=False, indent=2)
+              config_file.write("\n")
+          PY
           fi
 
       - name: Setup Gradle
