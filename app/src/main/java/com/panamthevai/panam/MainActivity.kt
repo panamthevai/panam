@@ -21,7 +21,7 @@ import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
     private companion object {
-        const val DEFAULT_WEB_URL = "https://github.io"
+        const val DEFAULT_WEB_URL = "https://panamthevai.github.io/panam/"
     }
 
     private lateinit var urlInput: EditText
