@@ -1,8 +1,10 @@
 package com.panamthevai.panam
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -26,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
     private lateinit var appConfig: AppConfig
+    private var currentUrl = DEFAULT_WEB_URL
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +75,9 @@ class MainActivity : AppCompatActivity() {
             max = 100
             progress = 0
             visibility = View.GONE
+            progressTintList = ColorStateList.valueOf(android.graphics.Color.parseColor("#2563EB"))
+            progressBackgroundTintList =
+                ColorStateList.valueOf(android.graphics.Color.parseColor("#DBEAFE"))
         }
         val openButton = Button(this).apply {
             text = "🌐 OPEN URL"
@@ -151,6 +157,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         urlInput.setText(url)
+        currentUrl = url
         progressBar.progress = 0
         progressBar.visibility = View.VISIBLE
         webView.loadUrl(url)
@@ -158,25 +165,35 @@ class MainActivity : AppCompatActivity() {
 
     private fun showOfflinePage() {
         progressBar.visibility = View.GONE
+        val retryUrl = TextUtils.htmlEncode(currentUrl)
         val offlineHtml = """
             <!doctype html>
-            <html>
+            <html lang="ta">
             <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
                 <style>
+                    * { box-sizing: border-box; }
                     body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-                           background: #f1f5f9; color: #1e293b; font-family: sans-serif; text-align: center; }
-                    .card { max-width: 420px; padding: 32px; }
-                    .icon { font-size: 56px; }
-                    h1 { margin-bottom: 8px; }
-                    p { color: #64748b; }
+                           padding: 24px; background: linear-gradient(145deg, #eff6ff, #f8fafc 55%, #ecfeff);
+                           color: #0f172a; font-family: sans-serif; text-align: center; }
+                    .card { width: 100%; max-width: 440px; padding: 36px 28px; border: 1px solid #e2e8f0;
+                            border-radius: 24px; background: #ffffff; box-shadow: 0 20px 55px #0f172a14; }
+                    .icon { width: 88px; height: 88px; margin: 0 auto 22px; display: grid; place-items: center;
+                            border-radius: 50%; background: #eff6ff; font-size: 42px; }
+                    h1 { margin: 0 0 12px; font-size: 24px; }
+                    p { margin: 0; color: #64748b; line-height: 1.7; }
+                    .hint { margin-top: 10px; font-size: 14px; }
+                    .retry { display: inline-block; margin-top: 26px; padding: 13px 24px; border-radius: 12px;
+                             background: #2563eb; color: #fff; font-weight: 700; text-decoration: none; }
                 </style>
             </head>
             <body>
                 <div class="card">
-                    <div class="icon">📴</div>
+                    <div class="icon">📡</div>
                     <h1>இணைய இணைப்பு இல்லை</h1>
-                    <p>இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</p>
+                    <p>உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.</p>
+                    <p class="hint">இணைப்பு கிடைத்ததும் மீண்டும் முயற்சிக்கலாம்.</p>
+                    <a class="retry" href="$retryUrl">மீண்டும் முயற்சி செய்</a>
                 </div>
             </body>
             </html>
