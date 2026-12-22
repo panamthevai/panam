@@ -3,18 +3,28 @@ package com.panamthevai.panam
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
+    private companion object {
+        const val DEFAULT_WEB_URL = "https://github.io"
+    }
+
     private lateinit var urlInput: EditText
     private lateinit var webView: WebView
+    private lateinit var progressBar: ProgressBar
     private lateinit var appConfig: AppConfig
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +39,39 @@ class MainActivity : AppCompatActivity() {
         }
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    if (request.isForMainFrame) {
+                        showOfflinePage()
+                    }
+                }
+
+                override fun onReceivedHttpError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    errorResponse: android.webkit.WebResourceResponse
+                ) {
+                    if (request.isForMainFrame) {
+                        showOfflinePage()
+                    }
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView, newProgress: Int) {
+                    progressBar.progress = newProgress
+                    progressBar.visibility =
+                        if (newProgress < 100) View.VISIBLE else View.GONE
+                }
+            }
+        }
+        progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            visibility = View.GONE
         }
         val openButton = Button(this).apply {
             text = "🌐 OPEN URL"
@@ -38,6 +80,7 @@ class MainActivity : AppCompatActivity() {
 
         content.addView(urlInput)
         content.addView(openButton)
+        content.addView(progressBar)
         content.addView(webView, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val root = LinearLayout(this).apply {
@@ -72,17 +115,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun readAppConfig(): AppConfig {
-        val json = assets.open("app_config.json").bufferedReader().use {
-            JSONObject(it.readText())
+        val json = try {
+            assets.open("app_config.json").bufferedReader().use {
+                JSONObject(it.readText())
+            }
+        } catch (_: Exception) {
+            JSONObject()
         }
-        val buttons = json.getJSONArray("buttons")
+        val buttons = if (json.has("buttons")) json.getJSONArray("buttons") else null
         val links = buildList {
-            for (index in 0 until buttons.length()) {
-                val button = buttons.getJSONObject(index)
-                add(AppLink(button.getString("name"), button.getString("url")))
+            if (buttons != null) {
+                for (index in 0 until buttons.length()) {
+                    val button = buttons.getJSONObject(index)
+                    add(AppLink(button.getString("name"), button.getString("url")))
+                }
             }
         }
-        return AppConfig(json.getString("web_url"), links)
+        val webUrl = if (json.has("web_url")) json.getString("web_url") else DEFAULT_WEB_URL
+        return AppConfig(webUrl.ifBlank { DEFAULT_WEB_URL }, links)
     }
 
     private fun showLinksMenu() {
@@ -101,7 +151,37 @@ class MainActivity : AppCompatActivity() {
             return
         }
         urlInput.setText(url)
+        progressBar.progress = 0
+        progressBar.visibility = View.VISIBLE
         webView.loadUrl(url)
+    }
+
+    private fun showOfflinePage() {
+        progressBar.visibility = View.GONE
+        val offlineHtml = """
+            <!doctype html>
+            <html>
+            <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <style>
+                    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+                           background: #f1f5f9; color: #1e293b; font-family: sans-serif; text-align: center; }
+                    .card { max-width: 420px; padding: 32px; }
+                    .icon { font-size: 56px; }
+                    h1 { margin-bottom: 8px; }
+                    p { color: #64748b; }
+                </style>
+            </head>
+            <body>
+                <div class="card">
+                    <div class="icon">📴</div>
+                    <h1>இணைய இணைப்பு இல்லை</h1>
+                    <p>இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</p>
+                </div>
+            </body>
+            </html>
+        """.trimIndent()
+        webView.loadDataWithBaseURL(null, offlineHtml, "text/html", "UTF-8", null)
     }
 
     private fun normalizeUrl(value: String): String {
