@@ -45,3 +45,4 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then((cachedResponse) => cachedResponse || fetch(request))
   );
 });
+self.addEventListener("install",e=>e.waitUntil(caches.open("panam-v2").then(c=>c.addAll(["./super_app.html","./utility_pos.html"]))));
