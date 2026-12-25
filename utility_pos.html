@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>பணம் · TNEB EB Calculator & Shop POS</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding-bottom: 40px; }
+  .hdr { background: linear-gradient(135deg, #065f46, #0f766e); padding: 14px; text-align: center; }
+  .tabs { display: flex; background: #1e293b; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-weight: bold; cursor: pointer; color: #94a3b8; }
+  .tab.active { color: #34d399; border-bottom: 3px solid #34d399; background: #0f172a; }
+  .box { max-width: 520px; margin: 14px auto; padding: 14px; background: #1e293b; border-radius: 12px; border: 1px solid #334155; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; background: #10b981; color: #000; }
+  .res { background: #064e3b; padding: 14px; border-radius: 10px; margin-top: 12px; text-align: center; font-size: 18px; font-weight: bold; color: #a7f3d0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  td, th { border-bottom: 1px solid #334155; padding: 8px 4px; text-align: left; }
+  @media print { .no-print { display: none; } body { background: #fff; color: #000; } .box { border: none; background: #fff; } }
+</style>
+</head>
+<body>
+<div class="hdr no-print"><h2 style="margin:0;">⚡ TNEB கணிப்பான் & 🧾 கடை பில் POS</h2></div>
+<div class="tabs no-print">
+  <div class="tab active" id="t1" onclick="sw(1)">⚡ TNEB மின் கட்டணம்</div>
+  <div class="tab" id="t2" onclick="sw(2)">🧾 கடை பில் & QR</div>
+</div>
+
+<!-- TAB 1: TNEB -->
+<div class="box" id="s1">
+  <label>மொத்த யூனிட்கள் (2 மாதங்களுக்கு / Bi-Monthly Units):</label>
+  <input type="number" id="units" placeholder="எ.கா: 450" oninput="calcEB()">
+  <div class="res" id="ebRes">மொத்த கட்டணம்: ₹0</div>
+  <p style="font-size:11px; color:#94a3b8; margin-top:8px;">* முதல் 100 யூனிட் இலவசம் (வீட்டு உபயோக Tariff IA மதிப்பீடு).</p>
+</div>
+
+<!-- TAB 2: POS BILL -->
+<div class="box" id="s2" style="display:none;">
+  <div class="no-print">
+    <input type="text" id="shopName" placeholder="கடை பெயர் (எ.கா: ஸ்ரீ முருகன் ஸ்டோர்)" value="பணம் டிஜிட்டல் ஸ்டோர்">
+    <input type="text" id="upiId" placeholder="உங்கள் UPI ID (எ.கா: shop@okaxis)">
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="pName" placeholder="பொருள் பெயர்" style="flex:2;">
+      <input type="number" id="pQty" placeholder="எண்ணிக்கை" value="1" style="flex:1;">
+      <input type="number" id="pPrice" placeholder="விலை ₹" style="flex:1;">
+    </div>
+    <button class="btn" onclick="addItem()">➕ பொருள் சேர்</button>
+  </div>
+
+  <div id="receiptArea" style="margin-top:14px;">
+    <h3 id="rShop" style="text-align:center; margin:0;">பணம் டிஜிட்டல் ஸ்டோர்</h3>
+    <p id="rDate" style="text-align:center; font-size:11px; color:#94a3b8; margin:2px 0 10px;"></p>
+    <table><thead><tr><th>பொருள்</th><th>அளவு</th><th>தொகை</th></tr></thead><tbody id="billBody"></tbody></table>
+    <div class="res" id="billTotal">மொத்த பில்: ₹0</div>
+    <div id="qrBox" style="text-align:center; margin-top:10px;"></div>
+  </div>
+  <button class="btn no-print" style="background:#3b82f6; color:#fff; margin-top:10px;" onclick="window.print()">🖨️ PDF / Print ரசீது எடு</button>
+</div>
+
+<script>
+function sw(n){
+  document.getElementById('s1').style.display = n===1?'block':'none';
+  document.getElementById('s2').style.display = n===2?'block':'none';
+  document.getElementById('t1').classList.toggle('active', n===1);
+  document.getElementById('t2').classList.toggle('active', n===2);
+}
+function calcEB(){
+  let u = parseFloat(document.getElementById('units').value) || 0;
+  let amt = 0;
+  if(u <= 100) amt = 0;
+  else if(u <= 200) amt = (u - 100) * 2.35;
+  else if(u <= 400) amt = 100 * 2.35 + (u - 200) * 4.70;
+  else if(u <= 500) amt = 100 * 2.35 + 200 * 4.70 + (u - 400) * 6.30;
+  else if(u <= 600) amt = 300 * 4.70 + 100 * 6.30 + (u - 500) * 8.40;
+  else if(u <= 800) amt = 300 * 4.70 + 100 * 6.30 + 100 * 8.40 + (u - 600) * 9.45;
+  else if(u <= 1000) amt = 300 * 4.70 + 100 * 6.30 + 100 * 8.40 + 200 * 9.45 + (u - 800) * 10.50;
+  else amt = 300 * 4.70 + 100 * 6.30 + 100 * 8.40 + 200 * 9.45 + 200 * 10.50 + (u - 1000) * 11.55;
+  document.getElementById('ebRes').innerText = "மொத்த கட்டணம்: ₹" + Math.round(amt);
+}
+let items = [];
+function addItem(){
+  const name = document.getElementById('pName').value.trim();
+  const qty = parseFloat(document.getElementById('pQty').value) || 1;
+  const price = parseFloat(document.getElementById('pPrice').value) || 0;
+  if(!name || price <= 0) return;
+  items.push({name, qty, total: qty * price});
+  document.getElementById('pName').value = ''; document.getElementById('pPrice').value = '';
+  renderBill();
+}
+function renderBill(){
+  document.getElementById('rShop').innerText = document.getElementById('shopName').value;
+  document.getElementById('rDate').innerText = new Date().toLocaleString('ta-IN');
+  let sum = 0;
+  document.getElementById('billBody').innerHTML = items.map(i => { sum += i.total; return `<tr><td>${i.name}</td><td>${i.qty}</td><td>₹${i.total}</td></tr>`; }).join('');
+  document.getElementById('billTotal').innerText = "மொத்த பில்: ₹" + sum;
+  const upi = document.getElementById('upiId').value.trim();
+  if(upi && sum > 0){
+    const upiUrl = encodeURIComponent(`upi://pay?pa=${upi}&pn=PanamShop&am=${sum}&cu=INR`);
+    document.getElementById('qrBox').innerHTML = `<img src="https://qrserver.com{upiUrl}"><div style="font-size:11px;">Scan & Pay ₹${sum}</div>`;
+  }
+}
+</script>
+</body>
+</html>
